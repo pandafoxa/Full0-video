@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Login</title>
+<h2>Login / Register</h2>
+<input id="e" type="email" placeholder="Email"><input id="p" type="password" placeholder="Password (kam az kam 6 characters)">
+<button onclick="login()">Login</button><button onclick="reg()">Register</button><p id="m"></p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
+<script>
+const m=t=>$('m').textContent=t;
+function login(){auth.signInWithEmailAndPassword($('e').value,$('p').value).then(()=>location.href='dashboard.html').catch(x=>m(x.message))}
+function reg(){auth.createUserWithEmailAndPassword($('e').value,$('p').value).then(c=>db.collection('users').doc(c.user.uid).set({email:$('e').value,approved:false})).then(()=>location.href='dashboard.html').catch(x=>m(x.message))}
+</script>

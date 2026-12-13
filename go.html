@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Redirecting...</title><p id="m">Redirecting...</p>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
+<script>
+db.collection('links').doc(new URLSearchParams(location.search).get('c')||'x').get().then(s=>{
+  const u=s.exists&&s.data().url;
+  if(u&&/^https?:\/\//i.test(u)) setTimeout(()=>location.replace(u),300);
+  else $('m').textContent='Link nahi mila';
+});
+</script>

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'apni-email@gmail.com'; }
+    match /users/{uid} {
+      allow create: if request.auth.uid == uid && request.resource.data.approved == false;
+      allow read: if request.auth != null && request.auth.uid == uid || admin();
+      allow update: if admin();
+    }
+    match /links/{code} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.approved == true;
+    }
+  }
+}

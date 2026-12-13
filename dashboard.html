@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Dashboard</title>
+<h2>Dashboard</h2>
+<p id="wait" hidden>Aap ka account abhi approve nahi hua. Payment karne ke baad admin approve karega, phir page refresh karein.</p>
+<div id="app" hidden>
+<input id="u" placeholder="Apni website ka link (https://...)"><button onclick="make()">Short link banao</button>
+<h3>Aap ke links</h3><ul id="list"></ul></div>
+<button onclick="auth.signOut()">Logout</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="firebase-config.js"></script>
+<script>
+auth.onAuthStateChanged(async u=>{
+  if(!u) return location.href='index.html';
+  const s=await db.collection('users').doc(u.uid).get();
+  if(!s.exists||!s.data().approved){$('wait').hidden=false;return}
+  $('app').hidden=false;load(u.uid);
+});
+async function make(){
+  const url=$('u').value.trim();
+  if(!/^https?:\/\//i.test(url)) return alert('Link http:// ya https:// se shuru hona chahiye');
+  const c=Math.random().toString(36).slice(2,8);
+  await db.collection('links').doc(c).set({url,uid:auth.currentUser.uid});
+  $('u').value='';load(auth.currentUser.uid);
+}
+async function load(uid){
+  const q=await db.collection('links').where('uid','==',uid).get();
+  $('list').replaceChildren(...q.docs.map(d=>{const li=document.createElement('li');
+    li.textContent=new URL('go.html?c='+d.id,location.href).href+'  →  '+d.data().url;return li}));
+}
+</script>
